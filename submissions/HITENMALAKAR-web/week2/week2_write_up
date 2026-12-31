@@ -1,1 +1,13 @@
+1. How did the time change as N grew? Is it linear?
 
+As the database size increased from 2,000 to 20,000 documents, the average query time increased approximately linearly. This is because brute-force search calculates the cosine similarity between the query embedding and every document embedding in the database. Since the embedding dimension (384) and the number of queries (100) remain constant, the computational complexity is O(N).
+
+However, the graph is not perfectly linear because execution time is also affected by factors such as CPU caching, memory access, background processes and NumPy's internal optimizations. Overall, the observed trend is consistent with the theoretical time complexity of brute-force search.
+
+2. Which part of the code is the bottleneck?
+
+The expected main bottleneck is the similarity score calculation, where matrix multiplication is performed between the query embeddings and document embeddings. This operation has a time complexity of O(Nd) per query, where N is the number of documents and d is the embedding dimension.
+
+Using np.argpartition() reduces the overhead of selecting the top-k results by avoiding sorting the entire score array. It has a complexity of O(N), followed by O(k log k) for sorting the selected results.
+
+Although pre-normalization, batching and partial sorting improve computational efficiency, the algorithm still needs to compare every query with every document. This limitation motivates the use of approximate nearest-neighbour search algorithms such as IVF and HNSW for larger databases.
